@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>薪資管理系統 - 簡約管理</title>
+    <meta name="description" content="薪資計算、績效獎金、出差與請假紀錄管理系統">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="salary.css">
+    <script src="auth.js"></script>
+    <script src="labor-calculator.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="logo">💰 薪資管理系統</h1>
+            <div class="header-right">
+                <a href="attendance.html" class="btn-link">
+                    <span>⏰</span> 差勤系統
+                </a>
+                <div class="mode-toggle" id="modeToggle" style="display: none;">
+                    <span class="mode-toggle-label">模式</span>
+                    <div class="mode-toggle-switch" id="modeSwitch">
+                        <div class="mode-toggle-slider"></div>
+                    </div>
+                    <span class="mode-toggle-text" id="modeText">員工檢視</span>
+                </div>
+                <div class="user-info" id="userInfo">
+                    <span class="user-icon">👤</span>
+                    <span class="user-name" id="userName">使用者</span>
+                    <span class="user-role" id="userRole"></span>
+                </div>
+                <div class="current-time" id="currentTime"></div>
+                <button class="btn-logout" id="logoutBtn" title="登出">
+                    <span class="logout-icon">🚪</span>
+                    登出
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Tab Navigation -->
+            <div class="main-tabs">
+                <button class="main-tab active" data-tab="salary" id="salaryTab">
+                    <span class="tab-icon">💵</span>
+                    薪資計算
+                </button>
+                <button class="main-tab" data-tab="leave" id="leaveTab">
+                    <span class="tab-icon">🏖️</span>
+                    請假紀錄
+                </button>
+                <button class="main-tab" data-tab="overtime" id="overtimeTab">
+                    <span class="tab-icon">⏰</span>
+                    加班紀錄
+                </button>
+                <button class="main-tab" data-tab="trip" id="tripTab">
+                    <span class="tab-icon">✈️</span>
+                    出差紀錄
+                </button>
+                <button class="main-tab" data-tab="expense" id="expenseTab">
+                    <span class="tab-icon">💰</span>
+                    費用申報
+                </button>
+                <button class="main-tab" data-tab="report" id="reportTab">
+                    <span class="tab-icon">📊</span>
+                    薪資報表
+                </button>
+
+                <!-- 報表下拉選單 -->
+                <div class="report-dropdown">
+                    <button class="main-tab dropdown-toggle" id="reportDropdownBtn">
+                        <span class="tab-icon">📋</span>
+                        統計報表
+                        <span class="dropdown-arrow">▼</span>
+                    </button>
+                    <div class="dropdown-menu" id="reportDropdownMenu">
+                        <a href="salary-report.html" class="dropdown-item">
+                            <span class="item-icon">📋</span>
+                            薪資印領清冊
+                        </a>
+                        <a href="leave-report.html" class="dropdown-item">
+                            <span class="item-icon">📄</span>
+                            請假統計報表
+                        </a>
+                        <a href="trip-report.html" class="dropdown-item">
+                            <span class="item-icon">✈️</span>
+                            出差統計報表
+                        </a>
+                        <a href="financial-report.html" class="dropdown-item" id="financialReportLink"
+                            style="display: none;">
+                            <span class="item-icon">💰</span>
+                            財務分析報表
+                        </a>
+                        <div class="dropdown-divider" id="adminDivider"
+                            style="margin: 5px 0; border-top: 1px solid #eee; display: none;"></div>
+                        <a href="admin-tools.html" class="dropdown-item" id="adminToolsLink" style="display: none;">
+                            <span class="item-icon">🛠️</span>
+                            系統管理工具
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Salary Calculation Tab -->
+            <div class="tab-panel active" id="salaryPanel">
+                <!-- Salary Settings Card -->
+                <section class="card">
+                    <div class="section-header">
+                        <h2 class="section-title">薪資設定</h2>
+                        <div class="header-actions">
+                            <select id="employeeSelector" class="filter-select" style="display: none;">
+                                <option value="">選擇員工</option>
+                            </select>
+                            <button class="btn btn-primary btn-sm" id="saveSalarySettingsBtn">
+                                <span>💾</span> 儲存設定
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="baseSalary" class="form-label">基本月薪 (NT$)</label>
+                            <input type="number" id="baseSalary" class="form-input" placeholder="40000" min="0"
+                                step="1000">
+                        </div>
+                        <div class="form-group">
+                            <label for="hourlyRate" class="form-label">時薪 (NT$)</label>
+                            <input type="number" id="hourlyRate" class="form-input" placeholder="200" min="0" step="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="overtimeRate" class="form-label">加班費倍率</label>
+                            <input type="number" id="overtimeRate" class="form-input" placeholder="1.5" min="1" max="3"
+                                step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="performanceGrade" class="form-label">績效等級</label>
+                            <select id="performanceGrade" class="form-select">
+                                <option value="A">甲等 (A) - 20%</option>
+                                <option value="B" selected>乙等 (B) - 10%</option>
+                                <option value="C">丙等 (C) - 5%</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Current Month Salary Summary -->
+                <section class="card">
+                    <div class="section-header">
+                        <h2 class="section-title">本月薪資總覽</h2>
+                        <div class="month-selector">
+                            <button class="btn-icon" id="prevMonthBtn">◀</button>
+                            <span class="current-month" id="currentMonthDisplay"></span>
+                            <button class="btn-icon" id="nextMonthBtn">▶</button>
+                        </div>
+                    </div>
+
+                    <div class="salary-summary-grid">
+                        <div class="summary-card primary">
+                            <div class="summary-icon">💰</div>
+                            <div class="summary-content">
+                                <div class="summary-label">基本薪資</div>
+                                <div class="summary-value" id="displayBaseSalary">NT$ 0</div>
+                            </div>
+                        </div>
+                        <div class="summary-card success">
+                            <div class="summary-icon">⏰</div>
+                            <div class="summary-content">
+                                <div class="summary-label">加班費</div>
+                                <div class="summary-value" id="displayOvertimePay">NT$ 0</div>
+                            </div>
+                        </div>
+                        <div class="summary-card warning">
+                            <div class="summary-icon">🏆</div>
+                            <div class="summary-content">
+                                <div class="summary-label">績效獎金</div>
+                                <div class="summary-value" id="displayPerformanceBonus">NT$ 0</div>
+                            </div>
+                        </div>
+                        <div class="summary-card info">
+                            <div class="summary-icon">✈️</div>
+                            <div class="summary-content">
+                                <div class="summary-label">出差補助</div>
+                                <div class="summary-value" id="displayTripAllowance">NT$ 0</div>
+                            </div>
+                        </div>
+                        <div class="summary-card danger">
+                            <div class="summary-icon">📉</div>
+                            <div class="summary-content">
+                                <div class="summary-label">請假扣款</div>
+                                <div class="summary-value" id="displayLeaveDeduction">NT$ 0</div>
+                            </div>
+                        </div>
+                        <div class="summary-card total">
+                            <div class="summary-icon">💵</div>
+                            <div class="summary-content">
+                                <div class="summary-label">實領薪資</div>
+                                <div class="summary-value total-amount" id="displayTotalSalary">NT$ 0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Breakdown -->
+                    <div class="breakdown-section">
+                        <h3 class="breakdown-title">薪資明細</h3>
+                        <div class="breakdown-list" id="salaryBreakdown"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Leave Records Tab -->
+            <div class="tab-panel" id="leavePanel">
+                <section class="card" id="leaveApplicationSection">
+                    <div class="section-header">
+                        <h2 class="section-title">請假申請</h2>
+                    </div>
+
+                    <form class="leave-form" id="leaveForm">
+                        <div class="form-grid">
+                            <!-- Admin Only: Select Employee -->
+                            <div class="form-group" id="leaveEmployeeSelectGroup" style="display: none;">
+                                <label for="leaveEmployeeSelect" class="form-label">申請員工 (管理員)</label>
+                                <select id="leaveEmployeeSelect" class="form-select">
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="leaveType" class="form-label">請假類型</label>
+                                <select id="leaveType" class="form-select" required>
+                                    <option value="sick">病假（半薪）</option>
+                                    <option value="personal">事假（不給薪）</option>
+                                    <option value="annual">特休（全薪）</option>
+                                    <option value="unpaid">無薪假（不給薪）</option>
+                                    <option value="menstrual">生理假（半薪）</option>
+                                    <option value="marriage">婚假（全薪）</option>
+                                    <option value="funeral">喪假（全薪）</option>
+                                    <option value="maternity">產假（全薪）</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="leaveDate" class="form-label">請假日期</label>
+                                <input type="date" id="leaveDate" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="leaveStartTime" class="form-label">開始時間</label>
+                                <input type="time" id="leaveStartTime" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="leaveEndTime" class="form-label">結束時間</label>
+                                <input type="time" id="leaveEndTime" class="form-input" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="leaveReason" class="form-label">請假原因</label>
+                            <textarea id="leaveReason" class="form-textarea" rows="3" placeholder="請簡述請假原因..."
+                                required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <span>📝</span> 提交請假申請
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Leave Records List -->
+                <section class="card">
+                    <div class="section-header">
+                        <h2 class="section-title">請假紀錄</h2>
+                        <select id="leaveMonthFilter" class="filter-select">
+                            <option value="all">全部月份</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>員工</th>
+                                    <th>日期</th>
+                                    <th>類型</th>
+                                    <th>時間</th>
+                                    <th>時數</th>
+                                    <th>原因</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaveRecordsBody">
+                                <tr class="empty-state">
+                                    <td colspan="6">
+                                        <div class="empty-message">
+                                            <span class="empty-icon">🏖️</span>
+                                            <p>尚無請假紀錄</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Overtime Records Tab -->
+            <div class="tab-panel" id="overtimePanel">
+                <section class="card">
+                    <div class="section-header">
+                        <h2 class="section-title">加班紀錄</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>員工</th>
+                                    <th>日期</th>
+                                    <th>時間</th>
+                                    <th>時數</th>
+                                    <th>原因</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overtimeRecordsBody">
+                                <!-- 動態填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Business Trip Tab -->
+            <div class="tab-panel" id="tripPanel">
+                <section class="card" id="tripApplicationSection">
+                    <div class="section-header">
+                        <h2 class="section-title">出差申請</h2>
+                    </div>
+
+                    <form class="trip-form" id="tripForm">
+                        <div class="form-grid">
+                            <!-- Admin Only: Select Employee -->
+                            <div class="form-group" id="tripEmployeeSelectGroup" style="display: none;">
+                                <label for="tripEmployeeSelect" class="form-label">申請員工 (管理員)</label>
+                                <select id="tripEmployeeSelect" class="form-select">
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="tripStartDate" class="form-label">開始日期</label>
+                                <input type="date" id="tripStartDate" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tripEndDate" class="form-label">結束日期</label>
+                                <input type="date" id="tripEndDate" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tripDestination" class="form-label">出差地點</label>
+                                <input type="text" id="tripDestination" class="form-input" placeholder="台北市" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tripAllowance" class="form-label">補助金額 (NT$)</label>
+                                <input type="number" id="tripAllowance" class="form-input" placeholder="1000" min="0"
+                                    step="100" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="tripPurpose" class="form-label">出差目的</label>
+                            <textarea id="tripPurpose" class="form-textarea" rows="3" placeholder="請簡述出差目的..."
+                                required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <span>✈️</span> 提交出差申請
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Trip Records List -->
+                <section class="card">
+                    <div class="section-header">
+                        <h2 class="section-title">出差紀錄</h2>
+                        <select id="tripMonthFilter" class="filter-select">
+                            <option value="all">全部月份</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>員工</th>
+                                    <th>期間</th>
+                                    <th>地點</th>
+                                    <th>天數</th>
+                                    <th>補助金額</th>
+                                    <th>目的</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tripRecordsBody">
+                                <tr class="empty-state">
+                                    <td colspan="6">
+                                        <div class="empty-message">
+                                            <span class="empty-icon">✈️</span>
+                                            <p>尚無出差紀錄</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Expense Records Tab -->
+            <div class="tab-panel" id="expensePanel">
+                <section class="card">
+                    <div class="section-header">
+                        <h2 class="section-title">費用申報紀錄</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>員工</th>
+                                    <th>日期</th>
+                                    <th>類別</th>
+                                    <th>金額</th>
+                                    <th>說明</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenseRecordsBody">
+                                <!-- 動態填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Salary Report Tab -->
+            <div class="tab-panel" id="reportPanel">
+                <section class="card">
+                    <div class="section-header">
+                        <h2 class="section-title">薪資統計報表</h2>
+                        <div class="report-actions">
+                            <select id="reportYearFilter" class="filter-select">
+                                <option value="2026">2026年</option>
+                                <option value="2025">2025年</option>
+                            </select>
+                            <button class="btn btn-success" id="exportReportBtn">
+                                <span>📥</span> 匯出報表
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Annual Summary -->
+                    <div class="annual-summary">
+                        <div class="annual-card">
+                            <div class="annual-label">年度總薪資</div>
+                            <div class="annual-value" id="annualTotalSalary">NT$ 0</div>
+                        </div>
+                        <div class="annual-card">
+                            <div class="annual-label">年度總獎金</div>
+                            <div class="annual-value" id="annualTotalBonus">NT$ 0</div>
+                        </div>
+                        <div class="annual-card">
+                            <div class="annual-label">年度總扣款</div>
+                            <div class="annual-value danger" id="annualTotalDeduction">NT$ 0</div>
+                        </div>
+                        <div class="annual-card highlight">
+                            <div class="annual-label">年度實領</div>
+                            <div class="annual-value" id="annualNetSalary">NT$ 0</div>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Chart -->
+                    <div class="chart-container">
+                        <h3 class="chart-title">月度薪資趨勢</h3>
+                        <div class="chart" id="salaryChart"></div>
+                    </div>
+
+                    <!-- Monthly Report Table -->
+                    <div class="table-container">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>月份</th>
+                                    <th>基本薪資</th>
+                                    <th>加班費</th>
+                                    <th>績效獎金</th>
+                                    <th>出差補助</th>
+                                    <th>請假扣款</th>
+                                    <th>實領薪資</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2026 薪資管理系統 - 簡約管理</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toastIcon"></span>
+        <span class="toast-message" id="toastMessage"></span>
+    </div>
+
+    <script src="demo-data.js"></script>
+    <script src="salary.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <title>測試資料生成器</title>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            padding: 2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            background: #8B7355;
+            color: white;
+            margin: 10px 0;
+        }
+
+        .btn:hover {
+            background: #6B5A47;
+        }
+
+        input {
+            padding: 0.5rem;
+            font-size: 1rem;
+            margin: 10px;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 1rem;
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🧪 測試資料生成器</h1>
+    <p>此工具會直接生成大量測試資料到 localStorage</p>
+
+    <div>
+        <label>生成筆數：</label>
+        <input type="number" id="count" value="100">
+    </div>
+
+    <button class="btn" onclick="generateData()">🎲 生成資料</button>
+    <button class="btn" onclick="checkData()">📊 檢查現有資料</button>
+    <button class="btn" onclick="clearData()">🗑️ 清除所有資料</button>
+
+    <div class="result" id="result"></div>
+
+    <script>
+        function generateData() {
+            const count = parseInt(document.getElementById('count').value) || 100;
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+
+            if (users.length === 0) {
+                document.getElementById('result').innerHTML = '❌ 請先重置系統以載入使用者資料';
+                return;
+            }
+
+            const leaveRecords = JSON.parse(localStorage.getItem('leaveRecords')) || [];
+            const overtimeRecords = JSON.parse(localStorage.getItem('overtimeRecords')) || [];
+            const tripRecords = JSON.parse(localStorage.getItem('tripRecords')) || [];
+            const expenseRecords = JSON.parse(localStorage.getItem('expenseRecords')) || [];
+
+            const userList = users.map(u => u.username);
+            const today = new Date();
+
+            const randomDate = (daysBack) => {
+                const date = new Date(today);
+                date.setDate(date.getDate() - Math.floor(Math.random() * daysBack));
+                return date.toISOString().split('T')[0];
+            };
+
+            const categories = ['transport', 'accommodation', 'social', 'meals'];
+            const leaveTypes = ['sick', 'personal', 'annual', 'menstrual'];
+
+            let leaveCount = 0, overtimeCount = 0, tripCount = 0, expenseCount = 0;
+
+            // Get max IDs
+            const getMaxId = (arr) => arr.length > 0 ? Math.max(...arr.map(r => r.id || 0)) : 0;
+            let nextLeaveId = getMaxId(leaveRecords) + 1;
+            let nextOvertimeId = getMaxId(overtimeRecords) + 1;
+            let nextTripId = getMaxId(tripRecords) + 1;
+            let nextExpenseId = getMaxId(expenseRecords) + 1;
+
+            for (let i = 0; i < count; i++) {
+                const username = userList[Math.floor(Math.random() * userList.length)];
+                const date = randomDate(90);
+                const recordType = Math.floor(Math.random() * 4);
+
+                switch (recordType) {
+                    case 0: // Leave
+                        const hours = Math.random() > 0.5 ? 8 : 4;
+                        leaveRecords.push({
+                            id: nextLeaveId++,
+                            username,
+                            type: leaveTypes[Math.floor(Math.random() * leaveTypes.length)],
+                            date,
+                            startTime: '09:00',
+                            endTime: hours === 8 ? '18:00' : '13:00',
+                            hours,
+                            reason: `測試資料 #${i}`,
+                            createdAt: new Date().toISOString()
+                        });
+                        leaveCount++;
+                        break;
+
+                    case 1: // Overtime
+                        const workHours = [1, 2, 3, 4][Math.floor(Math.random() * 4)];
+                        overtimeRecords.push({
+                            id: nextOvertimeId++,
+                            username,
+                            date,
+                            startTime: '18:00',
+                            endTime: `${18 + workHours}:00`,
+                            workHours,
+                            reason: `測試資料 #${i}`,
+                            createdAt: new Date().toISOString()
+                        });
+                        overtimeCount++;
+                        break;
+
+                    case 2: // Trip
+                        const days = [1, 2, 3][Math.floor(Math.random() * 3)];
+                        const startDate = new Date(date);
+                        const endDate = new Date(startDate);
+                        endDate.setDate(endDate.getDate() + days - 1);
+
+                        tripRecords.push({
+                            id: nextTripId++,
+                            username,
+                            startDate: date,
+                            endDate: endDate.toISOString().split('T')[0],
+                            destination: ['台中', '高雄', '台南', '新竹'][Math.floor(Math.random() * 4)],
+                            days,
+                            allowance: days * 1000,
+                            purpose: `測試資料 #${i}`,
+                            createdAt: new Date().toISOString()
+                        });
+                        tripCount++;
+                        break;
+
+                    case 3: // Expense
+                        expenseRecords.push({
+                            id: nextExpenseId++,
+                            username,
+                            category: categories[Math.floor(Math.random() * categories.length)],
+                            date,
+                            amount: Math.floor(Math.random() * 3000) + 200,
+                            note: `測試資料 #${i}`,
+                            createdAt: new Date().toISOString()
+                        });
+                        expenseCount++;
+                        break;
+                }
+            }
+
+            localStorage.setItem('leaveRecords', JSON.stringify(leaveRecords));
+            localStorage.setItem('overtimeRecords', JSON.stringify(overtimeRecords));
+            localStorage.setItem('tripRecords', JSON.stringify(tripRecords));
+            localStorage.setItem('expenseRecords', JSON.stringify(expenseRecords));
+
+            document.getElementById('result').innerHTML = `
+                ✅ 成功生成 ${count} 筆資料！<br><br>
+                📋 請假紀錄: ${leaveCount} 筆<br>
+                ⏰ 加班紀錄: ${overtimeCount} 筆<br>
+                ✈️ 出差紀錄: ${tripCount} 筆<br>
+                💰 費用紀錄: ${expenseCount} 筆<br><br>
+                <strong>請重新整理報表頁面以查看新資料</strong>
+            `;
+        }
+
+        function checkData() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const leave = JSON.parse(localStorage.getItem('leaveRecords') || '[]');
+            const overtime = JSON.parse(localStorage.getItem('overtimeRecords') || '[]');
+            const trip = JSON.parse(localStorage.getItem('tripRecords') || '[]');
+            const expense = JSON.parse(localStorage.getItem('expenseRecords') || '[]');
+
+            document.getElementById('result').innerHTML = `
+                📊 目前資料統計：<br><br>
+                👥 使用者: ${users.length} 位<br>
+                📋 請假紀錄: ${leave.length} 筆<br>
+                ⏰ 加班紀錄: ${overtime.length} 筆<br>
+                ✈️ 出差紀錄: ${trip.length} 筆<br>
+                💰 費用紀錄: ${expense.length} 筆
+            `;
+        }
+
+        function clearData() {
+            if (confirm('確定要清除所有紀錄嗎？（使用者資料會保留）')) {
+                localStorage.removeItem('leaveRecords');
+                localStorage.removeItem('overtimeRecords');
+                localStorage.removeItem('tripRecords');
+                localStorage.removeItem('expenseRecords');
+                document.getElementById('result').innerHTML = '✅ 已清除所有紀錄';
+            }
+        }
+
+        // Auto check on load
+        window.onload = checkData;
+    </script>
+</body>
+
+</html>

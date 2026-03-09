@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出差報表 - 管理系統</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="salary-report.css">
+    <script src="auth.js"></script>
+</head>
+
+<body>
+    <div class="print-container">
+        <!-- 報表標題 -->
+        <div class="report-header">
+            <h1 class="company-name" id="companyName">公司名稱</h1>
+            <h2 class="report-title">員工出差統計報表</h2>
+            <div class="report-meta">
+                <div class="report-period">
+                    <span>統計期間：</span>
+                    <select id="reportYear" class="year-select">
+                        <option value="2026">2026年</option>
+                        <option value="2025">2025年</option>
+                        <option value="2024">2024年</option>
+                    </select>
+                    <select id="reportMonth" class="year-select">
+                        <option value="all">全年</option>
+                        <option value="01">1月</option>
+                        <option value="02">2月</option>
+                        <option value="03">3月</option>
+                        <option value="04">4月</option>
+                        <option value="05">5月</option>
+                        <option value="06">6月</option>
+                        <option value="07">7月</option>
+                        <option value="08">8月</option>
+                        <option value="09">9月</option>
+                        <option value="10">10月</option>
+                        <option value="11">11月</option>
+                        <option value="12">12月</option>
+                    </select>
+                </div>
+                <div class="report-date">
+                    <span>列印日期：</span>
+                    <span id="printDate"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 統計摘要 -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="summary-label">總出差次數</div>
+                <div class="summary-value" id="totalTripCount">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">總出差天數</div>
+                <div class="summary-value" id="totalTripDays">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">總補助金額</div>
+                <div class="summary-value" id="totalAllowance">NT$ 0</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">最常出差地點</div>
+                <div class="summary-value" id="mostCommonDestination">-</div>
+            </div>
+        </div>
+
+        <!-- 出差統計表格 -->
+        <div class="table-wrapper">
+            <table class="salary-table" id="tripTable">
+                <thead>
+                    <tr class="header-row">
+                        <th>員工姓名</th>
+                        <th>出差地點</th>
+                        <th>開始日期</th>
+                        <th>結束日期</th>
+                        <th>出差天數</th>
+                        <th>補助金額</th>
+                        <th>出差目的</th>
+                    </tr>
+                </thead>
+                <tbody id="tripTableBody">
+                    <!-- 資料將由 JavaScript 動態生成 -->
+                </tbody>
+                <tfoot id="tripTableFoot">
+                    <!-- 總計將由 JavaScript 動態生成 -->
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- 按員工統計 -->
+        <div class="chart-section">
+            <h3 class="section-title">員工出差統計</h3>
+            <div class="employee-stats" id="employeeStats">
+                <!-- 統計圖表將由 JavaScript 動態生成 -->
+            </div>
+        </div>
+
+        <!-- 按地點統計 -->
+        <div class="chart-section">
+            <h3 class="section-title">出差地點統計</h3>
+            <div class="destination-stats" id="destinationStats">
+                <!-- 統計圖表將由 JavaScript 動態生成 -->
+            </div>
+        </div>
+
+        <!-- 操作按鈕 -->
+        <div class="action-buttons no-print">
+            <button class="btn btn-secondary" onclick="window.location.href='salary.html'">
+                <span>←</span> 返回薪資系統
+            </button>
+            <button class="btn btn-primary" onclick="window.print()">
+                <span>🖨️</span> 列印報表
+            </button>
+            <button class="btn btn-success" onclick="exportToExcel()">
+                <span>📊</span> 匯出 Excel
+            </button>
+        </div>
+    </div>
+
+    <script src="demo-data.js"></script>
+    <script src="trip-report.js"></script>
+</body>
+
+</html>

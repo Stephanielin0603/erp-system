@@ -1,0 +1,597 @@
+/* ==================== */
+/* 薪資印領清冊樣式 */
+/* ==================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Noto Sans TC', '微軟正黑體', sans-serif;
+    background: #f5f5f5;
+    padding: 20px;
+    font-size: 12px;
+}
+
+.print-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    background: white;
+    padding: 30px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* ==================== */
+/* 報表標題 */
+/* ==================== */
+.report-header {
+    text-align: center;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #333;
+    padding-bottom: 15px;
+}
+
+.company-name {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.report-title {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.report-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #666;
+    margin-top: 10px;
+}
+
+.report-period,
+.report-date {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.year-select {
+    padding: 2px 8px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 11px;
+}
+
+/* ==================== */
+/* 薪資表格 */
+/* ==================== */
+.table-wrapper {
+    overflow-x: auto;
+    margin-bottom: 20px;
+}
+
+.salary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    background: white;
+}
+
+.salary-table th,
+.salary-table td {
+    border: 1px solid #333;
+    padding: 4px 6px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* 表頭樣式 */
+.salary-table thead th {
+    background: #e8e8e8;
+    font-weight: 600;
+    color: #333;
+}
+
+.header-row th {
+    padding: 6px;
+}
+
+.month-row th {
+    padding: 4px;
+    font-weight: 500;
+}
+
+/* 欄位寬度 */
+.col-employee {
+    width: 60px;
+    min-width: 60px;
+}
+
+.col-name {
+    width: 80px;
+    min-width: 80px;
+}
+
+.col-category {
+    width: 70px;
+    min-width: 70px;
+}
+
+.col-months th {
+    width: 60px;
+    min-width: 60px;
+}
+
+.col-total {
+    width: 80px;
+    min-width: 80px;
+    background: #f0f0f0;
+}
+
+.col-note {
+    width: 60px;
+    min-width: 60px;
+}
+
+/* 資料行樣式 */
+.salary-table tbody td {
+    text-align: right;
+    padding-right: 8px;
+}
+
+.salary-table tbody td.text-left {
+    text-align: left;
+    padding-left: 8px;
+}
+
+.salary-table tbody td.text-center {
+    text-align: center;
+}
+
+/* 員工區塊 */
+.employee-row {
+    background: #f9f9f9;
+    font-weight: 600;
+}
+
+.employee-row td {
+    border-top: 2px solid #333;
+}
+
+/* 類別行 */
+.category-row-salary {
+    background: #fff;
+}
+
+.category-row-tax {
+    background: #f5f5f5;
+}
+
+.category-row-deduction {
+    background: #fff8f8;
+}
+
+.category-row-allowance {
+    background: #f8fff8;
+}
+
+.category-row-total {
+    background: #fffacd;
+    font-weight: 600;
+}
+
+/* 小計行 */
+.subtotal-row {
+    background: #e8e8e8;
+    font-weight: 600;
+}
+
+/* 總計區塊 */
+.salary-table tfoot tr {
+    background: #d8d8d8;
+    font-weight: 700;
+}
+
+.salary-table tfoot td {
+    border-top: 2px solid #333;
+}
+
+.grand-total-row {
+    background: #c8c8c8 !important;
+    font-weight: 700;
+}
+
+/* 數字格式 */
+.amount {
+    font-family: 'Arial', sans-serif;
+}
+
+.amount-positive {
+    color: #000;
+}
+
+.amount-negative {
+    color: #d32f2f;
+}
+
+.amount-zero {
+    color: #999;
+}
+
+/* ==================== */
+/* 操作按鈕 */
+/* ==================== */
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary {
+    background: #8B7355;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #6B5A47;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+}
+
+.btn-success {
+    background: #7BA05B;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #6a8f4f;
+}
+
+/* ==================== */
+/* 列印樣式 */
+/* ==================== */
+@media print {
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .print-container {
+        box-shadow: none;
+        padding: 10mm;
+        max-width: none;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .salary-table {
+        font-size: 9px;
+    }
+
+    .salary-table th,
+    .salary-table td {
+        padding: 2px 4px;
+    }
+
+    .report-header {
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+    }
+
+    .company-name {
+        font-size: 16px;
+    }
+
+    .report-title {
+        font-size: 14px;
+    }
+
+    /* 分頁控制 */
+    .employee-row {
+        page-break-inside: avoid;
+    }
+
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
+}
+
+/* ==================== */
+/* 響應式設計 */
+/* ==================== */
+@media screen and (max-width: 1200px) {
+    .print-container {
+        padding: 15px;
+    }
+
+    .salary-table {
+        font-size: 10px;
+    }
+
+    .salary-table th,
+    .salary-table td {
+        padding: 3px 4px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+
+    .print-container {
+        padding: 10px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ==================== */
+/* 載入動畫 */
+/* ==================== */
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+.loading::after {
+    content: '載入中...';
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+
+    0%,
+    100% {
+        opacity: 0.3;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* ==================== */
+/* 統計摘要卡片 */
+/* ==================== */
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: #f9f9f9;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+}
+
+.summary-label {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.summary-value {
+    font-size: 24px;
+    font-weight: 600;
+    color: #333;
+}
+
+/* ==================== */
+/* 圖表區域 */
+/* ==================== */
+.chart-section {
+    margin-bottom: 30px;
+}
+
+.section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+/* ==================== */
+/* 類型統計 */
+/* ==================== */
+.type-stats,
+.employee-stats,
+.destination-stats {
+    display: grid;
+    gap: 15px;
+}
+
+.type-stat-item {
+    background: #f9f9f9;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.type-stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.type-stat-count {
+    font-weight: 600;
+    color: #666;
+}
+
+.type-stat-bar {
+    height: 20px;
+    background: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.type-stat-fill {
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.type-stat-details {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #666;
+}
+
+/* ==================== */
+/* 請假類型標籤 */
+/* ==================== */
+.leave-type-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.type-sick {
+    background: rgba(255, 152, 0, 0.2);
+    color: #ff9800;
+}
+
+.type-sick.type-stat-fill {
+    background: #ff9800;
+}
+
+.type-personal {
+    background: rgba(244, 67, 54, 0.2);
+    color: #f44336;
+}
+
+.type-personal.type-stat-fill {
+    background: #f44336;
+}
+
+.type-annual {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4caf50;
+}
+
+.type-annual.type-stat-fill {
+    background: #4caf50;
+}
+
+.type-unpaid {
+    background: rgba(158, 158, 158, 0.2);
+    color: #9e9e9e;
+}
+
+.type-unpaid.type-stat-fill {
+    background: #9e9e9e;
+}
+
+.type-menstrual {
+    background: rgba(233, 30, 99, 0.2);
+    color: #e91e63;
+}
+
+.type-menstrual.type-stat-fill {
+    background: #e91e63;
+}
+
+.type-marriage {
+    background: rgba(156, 39, 176, 0.2);
+    color: #9c27b0;
+}
+
+.type-marriage.type-stat-fill {
+    background: #9c27b0;
+}
+
+.type-funeral {
+    background: rgba(96, 125, 139, 0.2);
+    color: #607d8b;
+}
+
+.type-funeral.type-stat-fill {
+    background: #607d8b;
+}
+
+.type-maternity {
+    background: rgba(3, 169, 244, 0.2);
+    color: #03a9f4;
+}
+
+.type-maternity.type-stat-fill {
+    background: #03a9f4;
+}
+
+/* 出差類型 */
+.type-trip {
+    background: #2196f3;
+}
+
+.type-destination {
+    background: #9c27b0;
+}
+
+/* ==================== */
+/* 員工和地點名稱 */
+/* ==================== */
+.employee-name,
+.destination-name {
+    font-weight: 600;
+    color: #333;
+}

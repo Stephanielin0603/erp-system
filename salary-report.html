@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>薪資印領清冊</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="salary-report.css">
+    <script src="auth.js"></script>
+    <script src="labor-calculator.js"></script>
+</head>
+
+<body>
+    <div class="print-container">
+        <!-- 報表標題 -->
+        <div class="report-header">
+            <h1 class="company-name" id="companyName">公司名稱</h1>
+            <h2 class="report-title">年薪資印領清冊(全部)</h2>
+            <div class="report-meta">
+                <div class="report-period">
+                    <span>申報年度：</span>
+                    <select id="reportYear" class="year-select">
+                        <option value="2026">2026年</option>
+                        <option value="2025">2025年</option>
+                        <option value="2024">2024年</option>
+                    </select>
+                </div>
+                <div class="report-date">
+                    <span>列印日期：</span>
+                    <span id="printDate"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 薪資表格 -->
+        <div class="table-wrapper">
+            <table class="salary-table" id="salaryTable">
+                <thead>
+                    <tr class="header-row">
+                        <th rowspan="2" class="col-employee">員工</th>
+                        <th rowspan="2" class="col-name">姓名</th>
+                        <th rowspan="2" class="col-category">類別</th>
+                        <th colspan="12" class="col-months">月份</th>
+                        <th rowspan="2" class="col-total">合計</th>
+                        <th rowspan="2" class="col-note">備註</th>
+                    </tr>
+                    <tr class="month-row">
+                        <th>一</th>
+                        <th>二</th>
+                        <th>三</th>
+                        <th>四</th>
+                        <th>五</th>
+                        <th>六</th>
+                        <th>七</th>
+                        <th>八</th>
+                        <th>九</th>
+                        <th>十</th>
+                        <th>十一</th>
+                        <th>十二</th>
+                    </tr>
+                </thead>
+                <tbody id="salaryTableBody">
+                    <!-- 資料將由 JavaScript 動態生成 -->
+                </tbody>
+                <tfoot id="salaryTableFoot">
+                    <!-- 總計將由 JavaScript 動態生成 -->
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- 操作按鈕 -->
+        <div class="action-buttons no-print">
+            <button class="btn btn-secondary" onclick="window.location.href='salary.html'">
+                <span>←</span> 返回薪資系統
+            </button>
+            <button class="btn btn-primary" onclick="window.print()">
+                <span>🖨️</span> 列印報表
+            </button>
+            <button class="btn btn-success" onclick="exportToExcel()">
+                <span>📊</span> 匯出 Excel
+            </button>
+        </div>
+    </div>
+
+    <script src="salary-report.js"></script>
+</body>
+
+</html>

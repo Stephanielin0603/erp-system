@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>差勤系統 - 簡約管理</title>
+    <meta name="description" content="簡約風格的差勤管理系統，提供打卡、出缺勤紀錄與加班管理功能">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="attendance.css">
+    <script src="auth.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="logo">差勤系統</h1>
+            <div class="header-right">
+                <a href="salary.html" class="btn-link">
+                    <span>💰</span> 薪資管理
+                </a>
+                <div class="user-info" id="userInfo">
+                    <span class="user-icon">👤</span>
+                    <span class="user-name" id="userName">使用者</span>
+                </div>
+                <div class="current-time" id="currentTime"></div>
+                <button class="btn-logout" id="logoutBtn" title="登出">
+                    <span class="logout-icon">🚪</span>
+                    登出
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Clock In/Out & Overtime Section -->
+            <section class="card clock-section">
+                <!-- Tab Navigation -->
+                <div class="tab-nav">
+                    <button class="tab-btn active" data-tab="clock" id="clockTab">
+                        <span class="tab-icon">⏰</span>
+                        打卡
+                    </button>
+                    <button class="tab-btn" data-tab="overtime" id="overtimeTab">
+                        <span class="tab-icon">📝</span>
+                        加班申請
+                    </button>
+                    <button class="tab-btn" data-tab="leave" id="leaveTab">
+                        <span class="tab-icon">🏖️</span>
+                        請假申請
+                    </button>
+                    <button class="tab-btn" data-tab="trip" id="tripTab">
+                        <span class="tab-icon">✈️</span>
+                        出差申請
+                    </button>
+                    <button class="tab-btn" data-tab="expense" id="expenseTab">
+                        <span class="tab-icon">💰</span>
+                        費用申報
+                    </button>
+                </div>
+
+                <!-- Clock Tab Content -->
+                <div class="tab-content active" id="clockContent">
+                    <div class="clock-display">
+                        <div class="time-display" id="clockTime"></div>
+                        <div class="date-display" id="clockDate"></div>
+                    </div>
+                    <div class="status-indicator" id="statusIndicator">
+                        <span class="status-dot"></span>
+                        <span class="status-text" id="statusText">尚未打卡</span>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="clockInBtn">
+                            <span class="btn-icon">⏰</span>
+                            上班打卡
+                        </button>
+                        <button class="btn btn-secondary" id="clockOutBtn" disabled>
+                            <span class="btn-icon">🏠</span>
+                            下班打卡
+                        </button>
+                    </div>
+                    <div class="today-summary" id="todaySummary"></div>
+                </div>
+
+                <!-- Overtime Tab Content -->
+                <div class="tab-content" id="overtimeContent">
+                    <form class="overtime-form" id="overtimeForm">
+                        <div class="form-group">
+                            <label for="overtimeDate" class="form-label">日期</label>
+                            <input type="date" id="overtimeDate" class="form-input" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="overtimeStart" class="form-label">開始時間</label>
+                                <input type="time" id="overtimeStart" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="overtimeEnd" class="form-label">結束時間</label>
+                                <input type="time" id="overtimeEnd" class="form-input" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="overtimeReason" class="form-label">加班原因</label>
+                            <textarea id="overtimeReason" class="form-textarea" rows="3" placeholder="請簡述加班原因..."
+                                required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <span class="btn-icon">📝</span>
+                            提交加班申請
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Leave Tab Content -->
+                <div class="tab-content" id="leaveContent">
+                    <form class="leave-form" id="leaveForm">
+                        <div class="form-group">
+                            <label for="leaveType" class="form-label">請假類型</label>
+                            <select id="leaveType" class="form-input" required>
+                                <option value="">請選擇</option>
+                                <option value="sick">病假（半薪）</option>
+                                <option value="personal">事假（不給薪）</option>
+                                <option value="annual">特休（全薪）</option>
+                                <option value="unpaid">無薪假（不給薪）</option>
+                                <option value="menstrual">生理假（半薪）</option>
+                                <option value="marriage">婚假（全薪）</option>
+                                <option value="funeral">喪假（全薪）</option>
+                                <option value="maternity">產假（全薪）</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="leaveDate" class="form-label">請假日期</label>
+                            <input type="date" id="leaveDate" class="form-input" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="leaveStart" class="form-label">開始時間</label>
+                                <input type="time" id="leaveStart" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="leaveEnd" class="form-label">結束時間</label>
+                                <input type="time" id="leaveEnd" class="form-input" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="leaveReason" class="form-label">請假原因</label>
+                            <textarea id="leaveReason" class="form-textarea" rows="3" placeholder="請簡述請假原因..."
+                                required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <span class="btn-icon">🏖️</span>
+                            提交請假申請
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Trip Tab Content -->
+                <div class="tab-content" id="tripContent">
+                    <form class="trip-form" id="tripForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="tripStartDate" class="form-label">開始日期</label>
+                                <input type="date" id="tripStartDate" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tripEndDate" class="form-label">結束日期</label>
+                                <input type="date" id="tripEndDate" class="form-input" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="tripDestination" class="form-label">出差地點</label>
+                            <input type="text" id="tripDestination" class="form-input" placeholder="例如：台北分公司" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tripAllowance" class="form-label">預計補助費用</label>
+                            <input type="number" id="tripAllowance" class="form-input" placeholder="例如：1000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tripPurpose" class="form-label">出差目的</label>
+                            <textarea id="tripPurpose" class="form-textarea" rows="3" placeholder="請簡述出差目的..."
+                                required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <span class="btn-icon">✈️</span>
+                            提交出差申請
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Expense Tab Content -->
+                <div class="tab-content" id="expenseContent">
+                    <form class="expense-form" id="expenseForm">
+                        <div class="form-group">
+                            <label for="expenseCategory" class="form-label">費用類別</label>
+                            <select id="expenseCategory" class="form-input" required>
+                                <option value="transport">交通費</option>
+                                <option value="accommodation">住宿費</option>
+                                <option value="social">交際費</option>
+                                <option value="meals">膳雜費</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="expenseDate" class="form-label">發生日期</label>
+                            <input type="date" id="expenseDate" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="expenseAmount" class="form-label">金額 (NT$)</label>
+                            <input type="number" id="expenseAmount" class="form-input" placeholder="例如：500" required
+                                min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expenseNote" class="form-label">說明</label>
+                            <textarea id="expenseNote" class="form-textarea" rows="3" placeholder="請簡述費用內容..."
+                                required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <span class="btn-icon">💰</span>
+                            提交費用申報
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Records Section -->
+            <section class="card records-section">
+                <div class="section-header">
+                    <h2 class="section-title">出缺勤紀錄</h2>
+                    <div class="filter-group">
+                        <select id="monthFilter" class="filter-select">
+                            <option value="all">全部月份</option>
+                        </select>
+                        <select id="typeFilter" class="filter-select">
+                            <option value="all">全部類型</option>
+                            <option value="attendance">打卡紀錄</option>
+                            <option value="overtime">加班紀錄</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">本月出勤</div>
+                        <div class="stat-value" id="monthAttendance">0</div>
+                        <div class="stat-unit">天</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">本月加班</div>
+                        <div class="stat-value" id="monthOvertime">0</div>
+                        <div class="stat-unit">小時</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">平均工時</div>
+                        <div class="stat-value" id="avgWorkHours">0</div>
+                        <div class="stat-unit">小時</div>
+                    </div>
+                </div>
+
+                <!-- Records Table -->
+                <div class="table-container">
+                    <table class="records-table">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>類型</th>
+                                <th>上班時間</th>
+                                <th>下班時間</th>
+                                <th>工時</th>
+                                <th>狀態</th>
+                                <th>備註</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody">
+                            <tr class="empty-state">
+                                <td colspan="6">
+                                    <div class="empty-message">
+                                        <span class="empty-icon">📋</span>
+                                        <p>尚無紀錄</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2026 差勤系統 - 簡約管理</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toastIcon"></span>
+        <span class="toast-message" id="toastMessage"></span>
+    </div>
+
+    <script src="attendance.js"></script>
+</body>
+
+</html>

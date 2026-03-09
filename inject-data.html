@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <title>資料注入工具</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #f0f2f5;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #1a73e8;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            color: #2e7d32;
+            font-size: 1.2rem;
+            margin: 20px 0;
+        }
+
+        .list {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .btn {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: #1557b0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>📊 資料注入工具</h1>
+        <div id="status">正在寫入資料...</div>
+
+        <div id="result" style="display: none;">
+            <div class="success">✅ 已成功為「張大山」新增 4 筆費用紀錄</div>
+            <div class="list">
+                1. 交通費：NT$ 3,000 (高鐵往返)<br>
+                2. 住宿費：NT$ 6,000 (商務旅館)<br>
+                3. 交際費：NT$ 8,500 (客戶招待)<br>
+                4. 膳雜費：NT$ 1,500 (出差誤餐)
+            </div>
+            <a href="financial-report.html" class="btn">前往查看財務報表</a>
+        </div>
+    </div>
+
+    <script>
+        try {
+            // 讀取現有紀錄
+            let expenseRecords = JSON.parse(localStorage.getItem('expenseRecords')) || [];
+
+            // 準備新資料
+            const today = new Date();
+            const newRecords = [
+                {
+                    id: Date.now() + 1,
+                    username: 'user1', // 張大山
+                    category: 'transport',
+                    date: today.toISOString().split('T')[0],
+                    amount: 3000,
+                    note: '高鐵往返台北高雄 (補登)',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: Date.now() + 2,
+                    username: 'user1',
+                    category: 'accommodation',
+                    date: today.toISOString().split('T')[0],
+                    amount: 6000,
+                    note: '漢來大飯店兩晚 (補登)',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: Date.now() + 3,
+                    username: 'user1',
+                    category: 'social',
+                    date: today.toISOString().split('T')[0],
+                    amount: 8500,
+                    note: '招待 A 客戶晚餐 (補登)',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: Date.now() + 4,
+                    username: 'user1',
+                    category: 'meals',
+                    date: today.toISOString().split('T')[0],
+                    amount: 1500,
+                    note: '出差期間膳食 (補登)',
+                    createdAt: new Date().toISOString()
+                }
+            ];
+
+            // 合併並儲存
+            expenseRecords.push(...newRecords);
+            localStorage.setItem('expenseRecords', JSON.stringify(expenseRecords));
+
+            // 更新 UI
+            document.getElementById('status').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+
+        } catch (error) {
+            document.getElementById('status').innerHTML = `<span style="color: red;">❌ 寫入失敗：${error.message}</span>`;
+        }
+    </script>
+</body>
+
+</html>

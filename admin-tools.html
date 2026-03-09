@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系統管理工具</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: #FAFAF8;
+            padding: 2rem;
+            color: #3A3A3A;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            color: #6B5A47;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            border: 1px solid #E8E5E0;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: #6B5A47;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #E8E5E0;
+        }
+
+        .user-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #FAFAF8;
+            border-radius: 8px;
+            border: 1px solid #E8E5E0;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 500;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-meta {
+            font-size: 0.875rem;
+            color: #6B6B6B;
+        }
+
+        .user-role {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+        }
+
+        .user-role.admin {
+            background: rgba(212, 165, 116, 0.2);
+            color: #D4A574;
+        }
+
+        .user-role.employee {
+            background: rgba(123, 160, 91, 0.2);
+            color: #7BA05B;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-left: 0.5rem;
+        }
+
+        .btn-danger {
+            background: #C17B6B;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #a86a5d;
+            transform: translateY(-1px);
+        }
+
+        .btn-warning {
+            background: #D4A574;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #c19563;
+        }
+
+        .btn-primary {
+            background: #8B7355;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #6B5A47;
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+            background: #FAFAF8;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #E8E5E0;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 300;
+            color: #6B5A47;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6B6B6B;
+        }
+
+        .warning-box {
+            background: rgba(193, 123, 107, 0.1);
+            border: 1px solid #C17B6B;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            color: #C17B6B;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #9B9B9B;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: #8B7355;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="salary.html" class="back-link">← 返回薪資系統</a>
+
+        <h1>🛠️ 系統管理工具</h1>
+
+        <!-- 統計資訊 -->
+        <div class="section">
+            <div class="section-title">系統統計</div>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="stat-label">總使用者數</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalAdmins">0</div>
+                    <div class="stat-label">管理員數</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalEmployees">0</div>
+                    <div class="stat-label">員工數</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalRecords">0</div>
+                    <div class="stat-label">總紀錄數</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 使用者管理 -->
+        <div class="section">
+            <div class="section-title">使用者管理</div>
+
+            <!-- 新增員工表單 -->
+            <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: #6B5A47;">➕ 新增員工</h3>
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;">帳號
+                            (username)</label>
+                        <input type="text" id="newUsername" placeholder="例如: emp99"
+                            style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;">密碼
+                            (password)</label>
+                        <input type="password" id="newPassword" placeholder="預設: password"
+                            style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;">顯示名稱</label>
+                        <input type="text" id="newDisplayName" placeholder="例如: 王小明"
+                            style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;">角色</label>
+                        <select id="newRole"
+                            style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="employee">員工</option>
+                            <option value="admin">管理員</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;">基本月薪
+                            (NT$)</label>
+                        <input type="number" id="newBaseSalary" placeholder="40000" value="40000"
+                            style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div>
+                        <label
+                            style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;">績效等級</label>
+                        <select id="newPerformanceGrade"
+                            style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="A">甲等 (A)</option>
+                            <option value="B" selected>乙等 (B)</option>
+                            <option value="C">丙等 (C)</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addNewEmployee()">
+                    ➕ 新增員工
+                </button>
+            </div>
+
+            <div class="user-list" id="userList"></div>
+        </div>
+
+        <!-- 測試資料生成 -->
+        <div class="section">
+            <div class="section-title">🧪 測試資料生成</div>
+            <p style="margin-bottom: 1rem; color: #666;">
+                快速生成隨機的請假、加班、出差與費用紀錄，方便測試管理員功能（報表、審核等）。
+            </p>
+            <div class="form-group" style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                <label>生成筆數：</label>
+                <input type="number" id="genCount" value="50"
+                    style="padding: 0.5rem; width: 80px; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+            <button class="btn btn-primary" onclick="generateRandomData()">
+                🎲 生成隨機紀錄
+            </button>
+        </div>
+
+        <!-- 危險操作 -->
+        <div class="section">
+            <div class="section-title">⚠️ 危險操作</div>
+            <div class="warning-box">
+                <strong>警告：</strong>以下操作無法復原，請謹慎使用！
+            </div>
+            <button class="btn btn-warning btn-full" onclick="clearAllRecords()">
+                🗑️ 清除所有紀錄（保留帳號）
+            </button>
+            <br><br>
+            <button class="btn btn-danger btn-full" onclick="resetSystem()">
+                💣 重置整個系統（清除所有資料）
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 載入並顯示統計資訊
+        function loadStats() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const leaveRecords = JSON.parse(localStorage.getItem('leaveRecords')) || [];
+            const tripRecords = JSON.parse(localStorage.getItem('tripRecords')) || [];
+            const attendanceRecords = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+            const overtimeRecords = JSON.parse(localStorage.getItem('overtimeRecords')) || [];
+
+            const admins = users.filter(u => u.role === 'admin').length;
+            const employees = users.filter(u => u.role === 'employee').length;
+            const totalRecords = leaveRecords.length + tripRecords.length + attendanceRecords.length + overtimeRecords.length;
+
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalAdmins').textContent = admins;
+            document.getElementById('totalEmployees').textContent = employees;
+            document.getElementById('totalRecords').textContent = totalRecords;
+        }
+
+        // 載入並顯示使用者列表
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const userList = document.getElementById('userList');
+
+            if (users.length === 0) {
+                userList.innerHTML = '<div class="empty-state">尚無使用者</div>';
+                return;
+            }
+
+            userList.innerHTML = users.map(user => `
+                <div class="user-item">
+                    <div class="user-info">
+                        <div class="user-name">
+                            ${user.displayName || user.username}
+                            <span class="user-role ${user.role}">${user.role === 'admin' ? '管理員' : '員工'}</span>
+                        </div>
+                        <div class="user-meta">
+                            帳號: ${user.username} | 建立時間: ${new Date(user.createdAt).toLocaleString('zh-TW')}
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-warning" onclick="deleteUserData('${user.username}')">
+                            清除資料
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteUser('${user.username}')" ${user.role === 'admin' ? 'disabled title="無法刪除管理員"' : ''}>
+                            刪除帳號
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 刪除使用者帳號
+        function deleteUser(username) {
+            if (!confirm(`確定要刪除帳號「${username}」嗎？\n此操作無法復原！`)) {
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            users = users.filter(u => u.username !== username);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            // 同時刪除該使用者的所有資料
+            deleteUserData(username, false);
+
+            alert(`✅ 已刪除帳號「${username}」`);
+            loadStats();
+            loadUsers();
+        }
+
+        // 刪除使用者的所有資料（保留帳號）
+        function deleteUserData(username, showConfirm = true) {
+            if (showConfirm && !confirm(`確定要清除「${username}」的所有資料嗎？\n帳號會保留，但所有紀錄會被刪除。`)) {
+                return;
+            }
+
+            // 刪除薪資設定
+            localStorage.removeItem(`salarySettings_${username}`);
+
+            // 刪除請假紀錄
+            let leaveRecords = JSON.parse(localStorage.getItem('leaveRecords')) || [];
+            leaveRecords = leaveRecords.filter(r => r.username !== username);
+            localStorage.setItem('leaveRecords', JSON.stringify(leaveRecords));
+
+            // 刪除出差紀錄
+            let tripRecords = JSON.parse(localStorage.getItem('tripRecords')) || [];
+            tripRecords = tripRecords.filter(r => r.username !== username);
+            localStorage.setItem('tripRecords', JSON.stringify(tripRecords));
+
+            // 刪除打卡紀錄
+            let attendanceRecords = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+            attendanceRecords = attendanceRecords.filter(r => r.username !== username);
+            localStorage.setItem('attendanceRecords', JSON.stringify(attendanceRecords));
+
+            // 刪除加班紀錄
+            let overtimeRecords = JSON.parse(localStorage.getItem('overtimeRecords')) || [];
+            overtimeRecords = overtimeRecords.filter(r => r.username !== username);
+            localStorage.setItem('overtimeRecords', JSON.stringify(overtimeRecords));
+
+            if (showConfirm) {
+                alert(`✅ 已清除「${username}」的所有資料`);
+                loadStats();
+            }
+        }
+
+        // 清除所有紀錄（保留帳號）
+        function clearAllRecords() {
+            if (!confirm('確定要清除所有紀錄嗎？\n所有使用者的薪資、請假、出差、打卡、加班紀錄都會被刪除。\n帳號會保留。')) {
+                return;
+            }
+
+            if (!confirm('再次確認：這會刪除所有紀錄！')) {
+                return;
+            }
+
+            // 清除所有紀錄
+            localStorage.removeItem('leaveRecords');
+            localStorage.removeItem('tripRecords');
+            localStorage.removeItem('attendanceRecords');
+            localStorage.removeItem('overtimeRecords');
+
+            // 清除所有薪資設定
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            users.forEach(user => {
+                localStorage.removeItem(`salarySettings_${user.username}`);
+            });
+
+            alert('✅ 已清除所有紀錄');
+            loadStats();
+        }
+
+        // 重置整個系統
+        function resetSystem() {
+            if (!confirm('⚠️ 警告：這會刪除所有資料！\n包括所有帳號、紀錄、設定等。\n確定要繼續嗎？')) {
+                return;
+            }
+
+            if (!confirm('最後確認：真的要重置整個系統嗎？\n此操作無法復原！')) {
+                return;
+            }
+
+            localStorage.clear();
+            sessionStorage.clear();
+            alert('✅ 系統已重置\n頁面即將重新載入');
+            location.reload();
+        }
+
+        // 生成隨機紀錄
+        function generateRandomData() {
+            const count = parseInt(document.getElementById('genCount').value) || 50;
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+
+            if (users.length === 0) {
+                alert('❌ 無使用者資料，無法生成紀錄');
+                return;
+            }
+
+            const leaveRecords = JSON.parse(localStorage.getItem('leaveRecords')) || [];
+            const overtimeRecords = JSON.parse(localStorage.getItem('overtimeRecords')) || [];
+            const tripRecords = JSON.parse(localStorage.getItem('tripRecords')) || [];
+            const expenseRecords = JSON.parse(localStorage.getItem('expenseRecords')) || [];
+
+            const userList = users.map(u => u.username);
+            const today = new Date();
+
+            const randomDate = (start, daysBack) => {
+                const date = new Date(start);
+                date.setDate(date.getDate() - Math.floor(Math.random() * daysBack));
+                return date.toISOString().split('T')[0];
+            };
+
+            const categories = ['transport', 'accommodation', 'social', 'meals'];
+            const leaveTypes = ['sick', 'personal', 'annual'];
+
+            let addedCount = 0;
+
+            for (let i = 0; i < count; i++) {
+                const username = userList[Math.floor(Math.random() * userList.length)];
+                const date = randomDate(today, 90);
+                const type = Math.floor(Math.random() * 4); // 0:Leave, 1:Overtime, 2:Trip, 3:Expense
+
+                try {
+                    switch (type) {
+                        case 0: // Leave
+                            leaveRecords.push({
+                                id: Date.now() + i * 4,
+                                username,
+                                type: leaveTypes[Math.floor(Math.random() * leaveTypes.length)],
+                                date,
+                                startTime: '09:00',
+                                endTime: '18:00',
+                                hours: 8,
+                                reason: '測試資料',
+                                createdAt: new Date().toISOString()
+                            });
+                            break;
+                        case 1: // Overtime
+                            overtimeRecords.push({
+                                id: Date.now() + i * 4 + 1,
+                                username,
+                                date,
+                                startTime: '18:00',
+                                endTime: '20:00',
+                                workHours: 2,
+                                reason: '測試資料',
+                                createdAt: new Date().toISOString()
+                            });
+                            break;
+                        case 2: // Trip
+                            tripRecords.push({
+                                id: Date.now() + i * 4 + 2,
+                                username,
+                                startDate: date,
+                                endDate: date,
+                                destination: '測試地點',
+                                days: 1,
+                                allowance: 1000,
+                                purpose: '測試資料',
+                                createdAt: new Date().toISOString()
+                            });
+                            break;
+                        case 3: // Expense
+                            expenseRecords.push({
+                                id: Date.now() + i * 4 + 3,
+                                username,
+                                category: categories[Math.floor(Math.random() * categories.length)],
+                                date,
+                                amount: Math.floor(Math.random() * 2000) + 100,
+                                note: '測試資料',
+                                createdAt: new Date().toISOString()
+                            });
+                            break;
+                    }
+                    addedCount++;
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+
+            localStorage.setItem('leaveRecords', JSON.stringify(leaveRecords));
+            localStorage.setItem('overtimeRecords', JSON.stringify(overtimeRecords));
+            localStorage.setItem('tripRecords', JSON.stringify(tripRecords));
+            localStorage.setItem('expenseRecords', JSON.stringify(expenseRecords));
+
+            alert(`✅ 已成功生成 ${addedCount} 筆隨機紀錄！`);
+            loadStats();
+        }
+
+        // 新增員工
+        function addNewEmployee() {
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value.trim() || 'password';
+            const displayName = document.getElementById('newDisplayName').value.trim();
+            const role = document.getElementById('newRole').value;
+            const baseSalary = parseInt(document.getElementById('newBaseSalary').value) || 40000;
+            const performanceGrade = document.getElementById('newPerformanceGrade').value;
+
+            // 驗證必填欄位
+            if (!username) {
+                alert('❌ 請輸入帳號');
+                return;
+            }
+            if (!displayName) {
+                alert('❌ 請輸入顯示名稱');
+                return;
+            }
+
+            // 檢查帳號是否已存在
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            if (users.find(u => u.username === username)) {
+                alert('❌ 此帳號已存在，請使用其他帳號');
+                return;
+            }
+
+            // 建立新員工
+            const newUser = {
+                username,
+                password,
+                displayName,
+                role,
+                baseSalary,
+                hourlyRate: Math.round(baseSalary / 240),
+                performanceGrade,
+                overtimeRate: 1.5,
+                createdAt: new Date().toISOString()
+            };
+
+            // 加入使用者列表
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            // 同時建立薪資設定
+            const salarySettings = {
+                baseSalary,
+                hourlyRate: Math.round(baseSalary / 240),
+                overtimeRate: 1.5,
+                performanceGrade
+            };
+            localStorage.setItem(`salarySettings_${username}`, JSON.stringify(salarySettings));
+
+            // 清空表單
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('newDisplayName').value = '';
+            document.getElementById('newBaseSalary').value = '40000';
+            document.getElementById('newRole').value = 'employee';
+            document.getElementById('newPerformanceGrade').value = 'B';
+
+            alert(`✅ 已成功新增員工「${displayName}」(${username})`);
+            loadStats();
+            loadUsers();
+        }
+
+        // 初始化
+        loadStats();
+        loadUsers();
+    </script>
+</body>
+
+</html>
